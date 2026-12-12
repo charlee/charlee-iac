@@ -13,12 +13,15 @@ from its own repository, where `deploy/SES.md` covers the server settings, the S
 | `iam.tf` | `bandhour-app`, the app's IAM user; it can only send as `no-reply@bandhour.com` |
 
 Bounces and complaints go from the `bandhour` configuration set, the default for the domain, to the SNS topic
-`bandhour-ses-events`.
+`bandhour-ses-events`, and from there to the app's webhook.
+
+`TF_VAR_ses_webhook_secret` in this repo's `.env` must equal `ANYMAIL_WEBHOOK_SECRET` on the server. To change it, update
+the server and restart the app first, then run `terraform apply`, which replaces the subscription.
 
 ## Managed by hand
 
-- **Email Routing** (Cloudflare dashboard): forwards `dmarc@bandhour.com`, which receives the DMARC reports. It owns the
-  MX, SPF and `cf2024-1._domainkey` records of the bare domain. Do not add those here.
+- **Email Routing** (Cloudflare dashboard): forwards incoming mail, such as the DMARC reports to `dmarc@`. It owns the MX,
+  SPF and `cf2024-1._domainkey` records of the bare domain. Do not add those here.
 - **Access key of `bandhour-app`**: created with the command below and stored only in the server's `.env`, so that the
   secret stays out of the Terraform state.
 
@@ -26,7 +29,7 @@ Bounces and complaints go from the `bandhour` configuration set, the default for
   aws iam create-access-key --user-name bandhour-app
   ```
 
-- **SES sandbox**: production access is requested in the SES console, per region.
+- **SES production access**: granted in December 2026, for `us-east-1` only. Another region needs its own request.
 
 ## Check the domain
 
@@ -39,8 +42,4 @@ Expect `true`, `SUCCESS`, `SUCCESS`.
 
 ## To do
 
-1. Add the SNS subscription to the app's webhook, as described in `deploy/SES.md`. Deploy the webhook first: SNS must be
-   able to confirm the subscription, or the apply fails. Run `terraform plan` again afterwards. If it wants to replace
-   the subscription because AWS returns the endpoint with a masked password, add `ignore_changes = [endpoint]`.
-2. Request SES production access, once the app stops sending to addresses that bounced or complained.
-3. Move DMARC from `p=none` to `p=quarantine` after a few weeks of clean reports.
+- Move DMARC from `p=none` to `p=quarantine` after a few weeks of clean reports.

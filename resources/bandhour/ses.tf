@@ -54,8 +54,7 @@ resource "cloudflare_dns_record" "dmarc" {
   ttl     = 1
 }
 
-# --- Bounces and complaints: SES -> SNS ---------------------------------------
-# The subscription to the app's webhook is added once the webhook is deployed.
+# --- Bounces and complaints: SES -> SNS -> the app's webhook ------------------
 
 resource "aws_sesv2_configuration_set" "main" {
   configuration_set_name = "bandhour"
@@ -105,4 +104,13 @@ resource "aws_sesv2_configuration_set_event_destination" "sns" {
   }
 
   depends_on = [aws_sns_topic_policy.ses_events]
+}
+
+# The app confirms the subscription by itself, so it must be running with the
+# same secret when this is created.
+resource "aws_sns_topic_subscription" "ses_events" {
+  topic_arn              = aws_sns_topic.ses_events.arn
+  protocol               = "https"
+  endpoint               = "https://${var.ses_webhook_secret}@${local.domain}/anymail/amazon_ses/tracking/"
+  endpoint_auto_confirms = true
 }
