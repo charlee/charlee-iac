@@ -8,6 +8,7 @@ from its own repository, where `deploy/SES.md` covers the server settings, the S
 | File | Resources |
 | --- | --- |
 | `main.tf` | Domain and sender names, lookup of the Cloudflare zone |
+| `dns.tf` | `bandhour.com` and `www`, pointing at the VPS |
 | `ses.tf` | SES domain identity, its DNS records (DKIM, MAIL FROM, DMARC), bounce and complaint events to SNS |
 | `iam.tf` | `bandhour-app`, the app's IAM user; it can only send as `no-reply@bandhour.com` |
 
