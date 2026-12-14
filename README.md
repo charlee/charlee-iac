@@ -40,8 +40,9 @@ Do not create access keys for the root user.
 ### 3. Create the Cloudflare API token
 
 1. In the Cloudflare dashboard, go to **My Profile > API Tokens > Create Token > Create Custom Token**.
-2. Add the permissions you need. For DNS: **Zone / Zone / Read** and **Zone / DNS / Edit**. Add others, such as
-   **Account / Workers Scripts / Edit**, when a project needs them.
+2. Add the permissions you need. For DNS: **Zone / Zone / Read** and **Zone / DNS / Edit**. For
+   redirect rules: **Zone / Single Redirect / Edit**. Add others, such as **Account / Workers Scripts / Edit**, when a
+   project needs them.
 3. Limit the token to your own account and zones.
 
 The account ID is in the dashboard URL: `dash.cloudflare.com/<account-id>`.
